@@ -66,14 +66,14 @@ keymap {
 
     // ---------------------------------------------------------------
     // Layer 1: 数字・記号・移動・クリック（英数を長押し）
-    //   12 = 左クリック, 23 = 右クリック
+    //   13 = 左クリック, 35 = 右クリック（12/23 は ctrl/⌘ を生かすため ▽）
     // ---------------------------------------------------------------
     layer_1 {
         display-name = "Num";
         bindings = <
             &kp GRAVE  &kp N1   &kp N2    &kp N3     &kp N4     &kp N5      &kp N6     &kp N7     &kp N8    &kp N9     &kp N0   &kp DEL
-            &mkp LCLK  &kp TAB  &kp BSLH  &kp TILDE  &kp MINUS  &kp EQUAL   &kp LEFT   &kp UP     &kp DOWN  &kp RIGHT  &kp SQT  &mkp RCLK
-            &trans     &trans   &trans    &trans     &kp LBKT   &kp RBKT    &kp PG_UP  &kp PG_DN  &kp HOME  &kp END    &trans   &trans
+            &trans     &mkp LCLK &kp BSLH &kp TILDE  &kp MINUS  &kp EQUAL   &kp LEFT   &kp UP     &kp DOWN  &kp RIGHT  &kp SQT  &trans
+            &trans     &trans   &trans    &trans     &kp LBKT   &kp RBKT    &kp PG_UP  &kp PG_DN  &kp HOME  &kp END    &trans   &mkp RCLK
             &trans     &trans              &trans     &trans      &kp BSPC   &trans                           &trans   &trans
         >;
     };
