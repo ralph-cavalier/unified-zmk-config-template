@@ -1,3 +1,9 @@
+// =====================================================================
+// 双掌 (sosho) Mac 用キーマップ
+//   ハード構成: 左トラックボール + 右トラックパッド
+//   レイヤー: 0 Base / 1 Num(英数長押し) / 2 Fn(かな長押し) / 3 BT(英数+かな)
+// =====================================================================
+
 //スクロール量の調整(デフォルト150)
 #define ZMK_POINTING_DEFAULT_SCRL_VAL 150
 
@@ -26,77 +32,82 @@
     acceleration-exponent = <0>;   // 加速なし
 };
 
-/{
-    combos {
-        compatible = "zmk,combos";
-		//左クリックのコンボ 19はJのキー 20はKのキーに相当します。
-	    combo_LCLK {
-            timeout-ms = <50>;
-            key-positions = <19 20>;
-            bindings = <&mkp LCLK>;
+// 英数(レイヤー1)とかな(レイヤー2)を両方長押ししたときだけレイヤー3(BT)が出る
+/ {
+    conditional_layers {
+        compatible = "zmk,conditional-layers";
+        bt_layer {
+            if-layers = <1 2>;
+            then-layer = <3>;
         };
-
-		//右クリックのコンボ 20 K 21 L
-        combo_RCLK {
-            timeout-ms = <50>;
-            key-positions = <20 21>;
-            bindings = <&mkp RCLK>;
-        };
-
-		//ホイールクリックのコンボ 19 J 21 L
-	    combo_MCLK {
-            timeout-ms = <90>;
-            key-positions = <19 21>;
-            bindings = <&mkp MCLK>;
-        };
-
     };
 };
 
-/{
+/ {
 keymap {
     compatible = "zmk,keymap";
 
+    // ---------------------------------------------------------------
+    // Layer 0: Base
+    //   下段の番号: 36 ⌥ / 37 ⌘ / 38 英数(長押しL1) / 39 SPACE
+    //              40 ⏎ / 41 かな(長押しL2) / 42 右Shift / 43 ESC
+    // ---------------------------------------------------------------
     default_layer {
+        display-name = "Base";
         bindings = <
             &kp TAB    &kp Q   &kp W  &kp E  &kp R  &kp T      &kp Y  &kp U  &kp I      &kp O    &kp P     &kp BSPC
-            &kp LCTRL  &kp A   &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K      &kp L    &kp SQT   &kp ENTER
-            &kp LSHFT  &kp Z   &kp X  &kp C  &kp V  &kp B      &kp N  &kp M  &kp COMMA  &kp DOT  &kp SLASH &kp LSHFT
-            &kp ESC    &kp LALT              &mo 2  &kp SPACE  &mo 1  &kp LA(GRAVE)              &mo 3     &kp LGUI
+            &kp LCTRL  &kp A   &kp S  &kp D  &kp F  &kp G      &kp H  &kp J  &kp K      &kp L    &kp SEMI  &kp LGUI
+            &kp LSHFT  &kp Z   &kp X  &kp C  &kp V  &kp B      &kp N  &kp M  &kp COMMA  &kp DOT  &kp SLASH &kp BSLH
+            &kp LALT   &kp LGUI        &lt 1 LANG2  &kp SPACE  &kp ENTER  &lt 2 LANG1          &kp RSHFT &kp ESC
         >;
-		//&ec_ms_lとrは、上のビヘイビアで作ったもの。
+        //左エンコーダー: 左右スクロール / 右エンコーダー: 上下スクロール
         sensor-bindings = <&ec_ms_l SCRL_LEFT SCRL_RIGHT &ec_ms_r SCRL_DOWN SCRL_UP>;
     };
-	
+
+    // ---------------------------------------------------------------
+    // Layer 1: 数字・記号・移動・クリック（英数を長押し）
+    //   12 = 左クリック, 23 = 右クリック
+    // ---------------------------------------------------------------
     layer_1 {
+        display-name = "Num";
         bindings = <
-            &kp GRAVE &kp N1  &kp N2  &kp N3  &kp N4  &kp N5       &kp N6    &kp N7   &kp N8   &kp N9    &kp N0 &kp DEL
-            &trans    &trans &trans &trans &trans &trans           &kp PG_UP &kp HOME &kp UP   &kp END   &trans &trans
-            &trans    &trans &trans &trans &trans &trans           &kp PG_DN &kp LEFT &kp DOWN &kp RIGHT &trans &trans
-            &trans    &trans               &trans &trans           &trans    &trans                      &trans &trans
+            &kp GRAVE  &kp N1   &kp N2    &kp N3     &kp N4     &kp N5      &kp N6     &kp N7     &kp N8    &kp N9     &kp N0   &kp DEL
+            &mkp LCLK  &kp TAB  &kp BSLH  &kp TILDE  &kp MINUS  &kp EQUAL   &kp LEFT   &kp UP     &kp DOWN  &kp RIGHT  &kp SQT  &mkp RCLK
+            &trans     &trans   &trans    &trans     &kp LBKT   &kp RBKT    &kp PG_UP  &kp PG_DN  &kp HOME  &kp END    &trans   &trans
+            &trans     &trans              &trans     &trans      &kp BSPC   &trans                           &trans   &trans
         >;
     };
 
+    // ---------------------------------------------------------------
+    // Layer 2: Fキー（かなを長押し）
+    //   このレイヤー中は左トラックボールがスクロールになる（overlay 側で設定）
+    // ---------------------------------------------------------------
     layer_2 {
+        display-name = "Fn";
         bindings = <
-            &trans &kp F1  &kp F2  &kp F3  &kp F4  &kp F5     &trans  &trans    &kp MINUS &kp EQUAL &trans     &trans
-            &trans &kp F6  &kp F7  &kp F8  &kp F9  &kp F10    &trans  &kp LBKT  &kp RBKT  &kp NUBS  &trans     &trans
-            &trans &kp F11 &kp F12 &kp F13 &kp F14 &kp F15    &trans  &kp SEMI  &kp SQT   &trans    &kp QMARK  &kp BSLH
-            &trans &trans                  &trans  &trans     &trans  &trans                        &trans     &trans
+            &kp ESC  &kp F1   &kp F2   &kp F3  &kp F4  &kp F5     &kp F6  &kp F7  &kp F8  &kp F9  &kp F10   &trans
+            &trans   &kp F11  &kp F12  &trans  &trans  &trans     &trans  &trans  &trans  &trans  &kp BSPC  &trans
+            &trans   &trans   &trans   &trans  &trans  &trans     &trans  &trans  &trans  &trans  &trans    &trans
+            &trans   &trans            &trans  &trans             &trans  &trans                  &trans    &trans
         >;
-		//レイヤー2のときだけ、左手のエンコーダを回すとボリュームの上下ができるようになっています。
-		sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &ec_ms_r SCRL_DOWN SCRL_UP>;
-
+        //レイヤー2のときだけ、左手のエンコーダを回すとボリュームの上下ができる
+        sensor-bindings = <&inc_dec_kp C_VOL_DN C_VOL_UP &ec_ms_r SCRL_DOWN SCRL_UP>;
     };
 
+    // ---------------------------------------------------------------
+    // Layer 3: Bluetooth ほか（英数 + かな を両方長押し）
+    //   0 = Caps Lock（誤爆防止のため隔離）, 40 = USB/BLE 出力切替
+    // ---------------------------------------------------------------
     layer_3 {
+        display-name = "BT";
         bindings = <
-            &trans &trans &trans &trans &trans &trans      &trans  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3   &bt BT_SEL 4
-            &trans &trans &trans &trans &trans &trans      &trans  &trans        &trans        &trans        &trans         &trans
-            &trans &trans &trans &trans &trans &trans      &trans  &trans        &trans        &trans        &bt BT_CLR_ALL &bt BT_CLR
-            &trans &trans               &trans &trans      &trans  &out OUT_BLE                                    &trans         &trans
+            &kp CAPS  &trans  &trans  &trans  &trans  &trans     &trans  &bt BT_SEL 0  &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3    &bt BT_SEL 4
+            &trans    &trans  &trans  &trans  &trans  &trans     &trans  &trans        &trans        &trans        &trans          &trans
+            &trans    &trans  &trans  &trans  &trans  &trans     &trans  &trans        &trans        &trans        &bt BT_CLR_ALL  &bt BT_CLR
+            &trans    &trans          &trans  &trans             &out OUT_TOG  &trans                              &trans          &trans
         >;
     };
+
     scroll {
         status = "reserved";
     };
